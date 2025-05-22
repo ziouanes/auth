@@ -1,0 +1,162 @@
+Great! Since you’re working on the Authentication Service using the o3 module agent, I’ll give you a complete, detailed breakdown of what your module should include and how it matches the project’s requirements. You can give this directly to the agent or use it in documentation to prove that your implementation follows the plan.
+
+✅ Authentication Service (Microservice 1: Core - Auth)
+🎯 Goal
+To manage secure login and access control for users (students, teachers, admins) using Keycloak and OAuth2, and return a JWT token upon successful login.
+
+🔧 Key Technologies Required (per project)
+Component	Technology	Purpose
+Authentication	OAuth2 / Keycloak	Secure login and access token issuance
+Token Type	JWT	Proof of login sent with each API request
+Backend Framework	FastAPI (Python)	Build the auth microservice API
+Communication Protocol	REST API	Talk to other services securely
+Containerization	Docker	Package the service
+Orchestration	Kubernetes	Manage deployment
+
+🧱 Module Architecture: Components
+1. Keycloak Server Setup
+Deploy Keycloak container inside your Kubernetes cluster (or on a VM).
+
+Create a Realm for EST Salé.
+
+Define Roles: Student, Teacher, Admin.
+
+Create Clients: one for the ENT frontend and optionally others for other microservices.
+
+Enable Token Issuance (JWT).
+
+Connect to PostgreSQL (default) or another DB.
+
+✅ Use Keycloak Admin UI to manage this.
+
+2. User Registration (Optional)
+If needed, allow the service or admins to:
+
+Register new users.
+
+Assign roles and profiles.
+
+Link to student/teacher records (via user management service).
+
+Usually, only admins register accounts via the Admin Panel in Keycloak.
+
+3. Login Endpoint (/auth/login)
+Expects: email/username + password
+
+Calls Keycloak token endpoint internally using OAuth2 "Resource Owner Password Credentials" flow.
+
+On success:
+
+Receives an Access Token (JWT)
+
+Returns it to the client
+
+✅ JWT contains:
+
+User ID
+
+Role
+
+Expiration time
+
+Realm info
+
+4. Token Verification Middleware
+Used by other microservices to:
+
+Validate that the token is not expired
+
+Extract the user’s role and ID
+
+Authorize access based on role (RBAC)
+
+✅ Built-in with FastAPI + PyJWT or through a shared auth-lib.
+
+5. Logout Support (Optional)
+You can use Keycloak’s logout endpoint to invalidate refresh tokens or sessions.
+
+6. Security Features
+HTTPS support (important for production)
+
+Short-lived tokens + refresh tokens
+
+Token expiration handling
+
+Refresh flow for session persistence
+
+🔁 How It Interacts With Other Services
+Every service will:
+
+Receive a request from a user.
+
+Call the auth service to verify the token.
+
+Use token data (user ID, role) to determine access.
+
+Examples:
+
+Uploading files → allowed for teachers only.
+
+Viewing courses → allowed for students.
+
+Creating users → allowed for admins only.
+
+📦 Dockerization
+You need a Dockerfile to package the auth service:
+
+Dockerfile
+Copy
+Edit
+FROM python:3.11-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+
+COPY . .
+
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+✅ Include dependencies like:
+
+txt
+Copy
+Edit
+fastapi
+python-keycloak
+python-jose
+uvicorn
+☸️ Kubernetes Deployment
+Use a Deployment.yaml like:
+
+yaml
+Copy
+Edit
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: auth-service
+  template:
+    metadata:
+      labels:
+        app: auth-service
+    spec:
+      containers:
+      - name: auth-service
+        image: your-auth-image
+        ports:
+        - containerPort: 8000
+        env:
+        - name: KEYCLOAK_URL
+          value: "http://keycloak:8080"
+        - name: REALM
+          value: "EST-Sale"
+📝 Summary (Give this to the agent)
+The Authentication Service is implemented using Keycloak for OAuth2-based secure login. It issues JWTs to users which are then used to authorize access to other microservices. The service uses FastAPI for its REST endpoints and is deployed inside a Docker container, managed via Kubernetes. It verifies user credentials, handles role-based access, and ensures secure communication via token validation middleware. It follows the ENT architecture as described in the project document.
+
+Would you like a diagram, code samples, or testing plan for the agent too?

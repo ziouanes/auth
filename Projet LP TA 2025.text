@@ -1,0 +1,86 @@
+✅ Your Project: Digital Workspace for EST Salé
+Goal:
+Create a Digital Workspace (ENT) for your school — kind of like an online platform that handles:
+•	Courses
+•	Files
+•	Messaging
+•	Scheduling
+•	User accounts
+...and much more!
+It's built using microservices, artificial intelligence, and hosted on a private cloud.
+________________________________________
+🧠 Big Concepts You Need to Understand:
+________________________________________
+🔹 1. Microservices Architecture
+This means:
+•	Each feature (like login, file upload, messaging) is a separate mini-application.
+•	All these "mini-apps" talk to each other through APIs.
+•	If one feature crashes, others still work. It's more scalable and easier to maintain.
+✅ Each microservice has one specific job. For example:
+•	Microservice 1: Login
+•	Microservice 2: Upload Files
+•	Microservice 3: Download Files
+•	Microservice 4: Admin management
+________________________________________
+🔹 2. Private Cloud Infrastructure (Where it runs)
+It will be hosted at your school using:
+•	VMware ESXi → It lets you run multiple virtual machines on one physical server.
+•	Ubuntu 24.10 → The operating system installed on those virtual machines.
+Each microservice runs inside a Docker container (like a small box). All containers are managed using Kubernetes (it starts, stops, restarts them if needed).
+________________________________________
+🔹 3. Artificial Intelligence (AI) with Ollama & Llama 3
+You're using a tool called Ollama to run open-source chatbots locally (without the internet).
+•	Llama 3 is a powerful AI model from Meta.
+•	It has two versions:
+o	Llama 3 8B: 8 billion parameters
+o	Llama 3 70B: 70 billion parameters
+•	Used to make chatbots that can help students or teachers interact with the ENT.
+________________________________________
+🔹 4. Services You'll Build
+Each microservice has a purpose:
+Microservice Name	Function
+Auth Service	Login system using Keycloak + OAuth2
+User Management	Handle students, teachers, admins
+Course Management	Create and edit online courses
+File Storage	Upload/download files using MinIO (like Google Drive)
+Messaging	Notifications or chat using RabbitMQ or Kafka
+Calendar	Scheduling events/courses
+Forum/Chat	Real-time student-teacher communication
+Exams & Assignments	Submit and grade assignments
+________________________________________
+🔹 5. Technologies Used
+•	Frontend: React, Angular or Vue.js
+•	Backend: Python with FastAPI
+•	Database: Cassandra (NoSQL)
+•	File Storage: MinIO
+•	Authentication: OAuth2 / Keycloak
+•	API Communication: REST
+•	Container: Docker
+•	Orchestration: Kubernetes
+•	AI Model: Llama 3 via Ollama
+________________________________________
+🔹 6. How It All Works (Workflow)
+1.	Teacher logs in and uploads a course with files.
+2.	Files go to MinIO, details go to Cassandra.
+3.	Student logs in, sees available courses, downloads files.
+4.	If confused, the student can ask the chatbot (powered by Llama 3).
+________________________________________
+🔹 7. Development Tips
+To build a microservice app:
+1.	Split each feature into its own service.
+2.	Use REST API or message queues (Kafka, RabbitMQ) to connect services.
+3.	Deploy using Docker + Kubernetes.
+4.	Secure everything with JWT and OAuth2.
+5.	Use tools like:
+o	Prometheus, Grafana → monitoring
+o	Swagger → API documentation
+o	GitHub Actions or Jenkins → auto-deploy
+________________________________________
+🧪 Example:
+Let's say you want to upload a course:
+•	You authenticate with JWT.
+•	Use the API to send title, description, and upload files.
+•	Files go to MinIO.
+•	Info goes into Cassandra.
+•	Later, another student logs in and sees the new course.
+

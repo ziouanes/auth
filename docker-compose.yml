@@ -1,0 +1,90 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: postgres
+    environment:
+      - POSTGRES_DB=est_sale
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - est-sale-network
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:22.0
+    container_name: keycloak
+    environment:
+      - KEYCLOAK_ADMIN=admin
+      - KEYCLOAK_ADMIN_PASSWORD=admin
+      - KC_DB=postgres
+      - KC_DB_URL=jdbc:postgresql://postgres:5432/est_sale
+      - KC_DB_USERNAME=postgres
+      - KC_DB_PASSWORD=postgres
+    command: start-dev
+    ports:
+      - "8180:8080"
+    depends_on:
+      - postgres
+    networks:
+      - est-sale-network
+
+  keycloak-init:
+    build: ./microservices/auth-service
+    container_name: keycloak-init
+    command: python keycloak_init.py
+    environment:
+      - KEYCLOAK_SERVER_URL=http://keycloak:8080
+      - KEYCLOAK_ADMIN=admin
+      - KEYCLOAK_ADMIN_PASSWORD=admin
+      - KEYCLOAK_REALM=est-sale
+      - KEYCLOAK_CLIENT_ID=est-sale-client
+    depends_on:
+      - keycloak
+    restart: on-failure
+    networks:
+      - est-sale-network
+
+  cassandra:
+    image: cassandra:4.1
+    container_name: cassandra-auth 
+    ports:
+      - "9042:9042"
+    environment:
+      - CASSANDRA_CLUSTER_NAME=est_sale_cluster
+      - CASSANDRA_DC=datacenter1
+      - CASSANDRA_RACK=rack1
+    volumes:
+      - cassandra_data:/var/lib/cassandra
+    networks:
+      - est-sale-network
+
+  auth-service:
+    build: ./microservices/auth-service
+    container_name: auth-service
+    ports:
+      - "8001:8000"    # Changed from "8000:8000" to "8001:8000"
+    environment:
+      - KEYCLOAK_SERVER_URL=http://keycloak:8080
+      - KEYCLOAK_REALM=est-sale
+      - KEYCLOAK_CLIENT_ID=est-sale-client
+      - KEYCLOAK_CLIENT_SECRET=AcnkauJTCoyljwpXLfHzJGqGVIVRzYIZ
+      - CASSANDRA_HOST=cassandra-auth 
+      - CASSANDRA_PORT=9042
+      - CASSANDRA_KEYSPACE=est_sale
+    depends_on:
+      - keycloak
+      - cassandra
+    networks:
+      - est-sale-network
+
+volumes:
+  postgres_data:
+  cassandra_data:
+
+networks:
+  est-sale-network:
+    name: est-sale-network
+    external: true 
