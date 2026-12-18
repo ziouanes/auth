@@ -70,7 +70,7 @@ services:
       - KEYCLOAK_SERVER_URL=http://keycloak:8080
       - KEYCLOAK_REALM=est-sale
       - KEYCLOAK_CLIENT_ID=est-sale-client
-      - KEYCLOAK_CLIENT_SECRET=AcnkauJTCoyljwpXLfHzJGqGVIVRzYIZ
+      - KEYCLOAK_CLIENT_SECRET=${KEYCLOAK_CLIENT_SECRET}
       - CASSANDRA_HOST=cassandra-auth 
       - CASSANDRA_PORT=9042
       - CASSANDRA_KEYSPACE=est_sale

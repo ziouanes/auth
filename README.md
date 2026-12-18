@@ -67,7 +67,7 @@ microservices/auth-service/
    docker compose logs keycloak-init
    ```
 
-   Set that value as `KEYCLOAK_CLIENT_SECRET` for the `auth-service` container in `docker-compose.yml`, then restart it:
+   Copy `.env.example` to `.env` (next to `docker-compose.yml`) and set that value as `KEYCLOAK_CLIENT_SECRET` there. Docker Compose reads it into the `auth-service` container, and `.env` is ignored by git. Then restart the service:
 
    ```bash
    docker compose up -d auth-service
